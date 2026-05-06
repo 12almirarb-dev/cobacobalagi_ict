@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem IoT</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+    <h1>IOT SYSTEM</h1>
+    <p>Status : <b style= "color: red;" id="status" >Disconnect</p>
+    <p>Humidity : <span id = "lembab">?</span>%</p>
+    <p>Temperature : <span id = "suhu">?</span>°C</p>
+    <h3>Lamp</h3>
+    <img src="image/lampoff.png" height="120" width="100" id="lampu"></img><br>
+    <button onclick= "led1('ON')"color: rgb(26, 121, 89);">On</button>
+    <button onclick= "led2('OFF')"color: red;">Off</button>
+</body>
+<script>
+    const clientId = "kambingguling" + Math.random().toString(16).substr(2, 8);
+    const host = 'wss://almiroyy.cloud.shiftr.io/:443';
+    const options = {
+        keepalive: 30,
+        clientId: clientId,
+        username: "almiroyy",
+        password: "YRPS5yoScFFwUNSm",
+        protocolId: 'MQTT',
+        protocolVersion: 4,
+        clean: false,
+        reconnectPeriod: 1000,
+        connectTimeout: 3000,
+    };
+    console.log("Connect to Broker");
+    const client = mqtt.connect(host, options);
+
+    client.on("connect", () => {
+        console.log("Broker connected, clientId : " + clientId)
+        document.getElementById("status").innerHTML = "Connected";
+        document.getElementById("status").style.color = "Blue";
+    });
+
+    client.subscribe('kambingguling/suhu', { qos: 1 });
+    client.subscribe('kambingguling/lembab', { qos: 1 });
+    client.subscribe('kambingguling/led', { qos: 1 });
+
+    client.on('message', function (topic, data) {
+        if(topic == "kambingguling/suhu"){
+            document.getElementById("suhu").innerHTML = data;
+        }
+        if(topic == "kambingguling/lembab"){
+            document.getElementById("lembab").innerHTML = data;
+        }
+    });
+
+    function led(data1){
+        client.publish("kambingguling/led", data1, {qos: 1, retain: true});
+        if (data1 == "ON") {
+            document.getElementById("lampu").src = "image/lampon.png"
+        } else {
+            document.getElementById("lampu").src = "image/lampoff.png"
+        }
+    }
+</script>
+</body>
+</html>
